@@ -40,7 +40,9 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - POWER_LANGUAGE_HELPER_DATABASE_PASSWORD
   clear:
+    DB_HOST: power_language_helper-db
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
@@ -96,6 +98,23 @@ builder:
 #   user: app
 
 # Use accessory services (secrets come from .kamal/secrets).
+accessories:
+  db:
+    image: postgres:17
+    host: 157.230.172.71
+    # Only reachable from the server itself / the kamal docker network.
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: power_language_helper
+        POSTGRES_DB: power_language_helper_production
+      secret:
+        - POSTGRES_PASSWORD
+    files:
+      - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
+    directories:
+      - data:/var/lib/postgresql/data
+
 # accessories:
 #   db:
 #     image: mysql:8.0

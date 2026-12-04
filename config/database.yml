@@ -90,6 +90,7 @@ production:
     database: power_language_helper_production
     username: power_language_helper
     password: <%= ENV["POWER_LANGUAGE_HELPER_DATABASE_PASSWORD"] %>
+    host: <%= ENV["DB_HOST"] %>
   cache:
     <<: *primary_production
     database: power_language_helper_production_cache

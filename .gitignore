@@ -39,3 +39,4 @@
 # Local secrets – never commit
 /access_token.txt
 /ssh_key_digitalocen.txt
+/.kamal/db_password
