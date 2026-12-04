@@ -1,24 +1,7 @@
-# README
+# Power Language Helper
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails 8 app.
 
-Things you may want to cover:
+## Deployment
 
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the server setup, where secrets are kept, how to deploy, and troubleshooting.
