@@ -1,0 +1,11 @@
+<% content_for :title, "New word family" %>
+
+<h1>New word family</h1>
+
+<%= render "form", word_family: @word_family %>
+
+<br>
+
+<div>
+  <%= link_to "Back to word families", word_families_path %>
+</div>

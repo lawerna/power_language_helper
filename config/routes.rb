@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :word_families
   resources :homeworks do
     resources :comments
   end

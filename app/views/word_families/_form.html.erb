@@ -1,0 +1,29 @@
+<%= form_with(model: word_family) do |form| %>
+  <% if word_family.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(word_family.errors.count, "error") %> prohibited this word_family from being saved:</h2>
+
+      <ul>
+        <% word_family.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%- Word.all.each do |word|%>
+      <%= check_box_tag :newsletter, "1", false %>
+      <%= word.name %>
+    <% end %>
+
+    <div>
+      <%= form.label :description, style: "display: block" %>
+      <%= form.text_field :description %>
+    </div>
+
+    <p>
+      <%= form.submit %>
+    </p>
+  </div>
+<% end %>

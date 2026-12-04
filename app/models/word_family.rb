@@ -1,0 +1,2 @@
+class WordFamily < ApplicationRecord
+end
