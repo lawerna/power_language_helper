@@ -1,0 +1,19 @@
+<%# Translation fields: boxes for words that mean the same as this word.
+    - Each box sends its word as same_as[] and suggests existing words.
+    - "Add another word" adds one more box (more_words_controller.js).
+    Used in: words/_form.html.erb (new word) and words/show.html.erb (Add translation).
+    Must be inside <div data-controller="more-words">.
+    Needs: word (the current word; it is left out of the suggestions). %>
+<div data-more-words-target="list">
+  <% (Array(params[:same_as]).presence || [""]).each do |value| %>
+    <div><%= text_field_tag "same_as[]", value, list: "all-words",
+                            placeholder: "e.g. book", aria: { label: "Same as" } %></div>
+  <% end %>
+</div>
+<button type="button" data-action="more-words#add">Add another word</button>
+
+<datalist id="all-words">
+  <% Word.where.not(id: word.id).order(:name).distinct.pluck(:name).each do |name| %>
+    <%= tag.option value: name %>
+  <% end %>
+</datalist>

@@ -28,9 +28,7 @@ RSpec.describe WordsController, type: :controller do
   # This should return the minimal set of attributes required to create a valid
   # Word. As you add validations to Word, be sure to
   # adjust the attributes here as well.
-  let(:valid_attributes) {
-    skip("Add a hash of attributes valid for your model")
-  }
+  let(:valid_attributes) { { name: "bog" } }
 
   let(:invalid_attributes) {
     skip("Add a hash of attributes invalid for your model")
@@ -96,15 +94,13 @@ RSpec.describe WordsController, type: :controller do
 
   describe "PUT #update" do
     context "with valid params" do
-      let(:new_attributes) {
-        skip("Add a hash of attributes valid for your model")
-      }
+      let(:new_attributes) { { name: "bogen" } }
 
       it "updates the requested word" do
         word = Word.create! valid_attributes
         put :update, params: {id: word.to_param, word: new_attributes}, session: valid_session
         word.reload
-        skip("Add assertions for updated state")
+        expect(word.name).to eq("bogen")
       end
 
       it "redirects to the word" do
@@ -135,6 +131,96 @@ RSpec.describe WordsController, type: :controller do
       word = Word.create! valid_attributes
       delete :destroy, params: {id: word.to_param}, session: valid_session
       expect(response).to redirect_to(words_url)
+    end
+  end
+
+  # Helper: names of the words connected to `word`, sorted
+  def translation_names(word)
+    word.reload.translations.pluck(:name).sort
+  end
+
+  describe "POST #create with translations (same_as)" do
+    it "creates the word and its translation and connects them" do
+      expect {
+        post :create, params: { word: { name: "bog" }, same_as: ["book"] }
+      }.to change(Word, :count).by(2).and change(WordFamily, :count).by(1)
+
+      expect(translation_names(Word.find_by(name: "bog"))).to eq(["book"])
+    end
+
+    it "connects several translations at once" do
+      post :create, params: { word: { name: "coffee" }, same_as: ["kaffe", "kawa"] }
+      expect(translation_names(Word.find_by(name: "coffee"))).to eq(["kaffe", "kawa"])
+    end
+
+    it "reuses an existing word and joins its family" do
+      book  = Word.create!(name: "book")
+      livre = Word.create!(name: "livre")
+      family = WordFamily.create!(words: [book, livre])
+
+      expect {
+        post :create, params: { word: { name: "bog" }, same_as: ["book"] }
+      }.to change(Word, :count).by(1).and change(WordFamily, :count).by(0)
+
+      expect(family.reload.words.pluck(:name)).to include("bog")
+    end
+
+    it "ignores empty and repeated boxes" do
+      post :create, params: { word: { name: "bog" }, same_as: ["", "book", " book "] }
+      expect(translation_names(Word.find_by(name: "bog"))).to eq(["book"])
+    end
+
+    it "creates no family when all boxes are empty" do
+      expect {
+        post :create, params: { word: { name: "bog" }, same_as: [""] }
+      }.to change(WordFamily, :count).by(0)
+    end
+  end
+
+  describe "POST #add_translation" do
+    let!(:dog) { Word.create!(name: "dog") }
+
+    it "connects an existing word" do
+      Word.create!(name: "hund")
+      expect {
+        post :add_translation, params: { id: dog.id, same_as: ["hund"] }
+      }.not_to change(Word, :count)
+
+      expect(translation_names(dog)).to eq(["hund"])
+      expect(response).to redirect_to(dog)
+    end
+
+    it "creates a new word and connects it" do
+      expect {
+        post :add_translation, params: { id: dog.id, same_as: ["pies"] }
+      }.to change(Word, :count).by(1)
+
+      expect(translation_names(dog)).to eq(["pies"])
+    end
+
+    it "changes nothing when the box is empty" do
+      expect {
+        post :add_translation, params: { id: dog.id, same_as: [""] }
+      }.not_to change(WordFamilyMembership, :count)
+
+      expect(flash[:notice]).to eq("Type a word first.")
+    end
+  end
+
+  describe "DELETE #remove_translation" do
+    it "disconnects the word but keeps it" do
+      dog  = Word.create!(name: "dog")
+      hund = Word.create!(name: "hund")
+      pies = Word.create!(name: "pies")
+      WordFamily.create!(words: [dog, hund, pies])
+
+      expect {
+        delete :remove_translation, params: { id: dog.id, translation_id: pies.id }
+      }.not_to change(Word, :count)
+
+      expect(translation_names(dog)).to eq(["hund"])
+      expect(translation_names(pies)).to eq([])
+      expect(response).to redirect_to(dog)
     end
   end
 

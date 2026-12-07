@@ -11,9 +11,19 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name %>
+  <div style="display: flex; gap: 1rem; align-items: start;">
+    <div>
+      <%= form.label :name, "Word", style: "display: block" %>
+      <%= form.text_field :name, placeholder: "e.g. bog" %>
+    </div>
+
+    <% if word.new_record? %>
+      <span>=></span>
+      <div data-controller="more-words">
+        <%= label_tag "same_as[]", "Translation", style: "display: block" %>
+        <%= render "words/translation_fields", word: word %>
+      </div>
+    <% end %>
   </div>
 
   <div>

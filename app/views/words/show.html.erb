@@ -3,8 +3,47 @@
 <%= render @word %>
 
 <div>
+  <strong>Translations:</strong>
+  <% translations = @word.translations %>
+  <% if translations.any? %>
+    <ul>
+      <% translations.each do |t| %>
+        <li>
+          <%= link_to t.name, t %>
+          <%= button_to "✕ disconnect",
+                remove_translation_word_path(@word, translation_id: t.id),
+                method: :delete,
+                form: { style: "display: inline" },
+                data: { turbo_confirm: "Disconnect #{t.name} from #{@word.name}?" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <em>none yet</em>
+  <% end %>
+</div>
+
+<details style="margin: 0.5rem 0;">
+  <summary style="cursor: pointer; display: inline-block;
+                  background: #f5b400; color: #000; border-radius: 4px; list-style: none;">
+    Add translation
+  </summary>
+
+  <%= form_with url: add_translation_word_path(@word), method: :post do %>
+    <div data-controller="more-words">
+      <p style="margin: 0.25rem 0; font-size: 0.9em; opacity: 0.8;">
+        Type a word that means the same as "<%= @word.name %>" by picking from existing words or type a new word — it will be created and connected
+      </p>
+      <%= render "words/translation_fields", word: @word %>
+      <%= submit_tag "Connect" %>
+    </div>
+  <% end %>
+</details>
+
+<div>
   <%= link_to "Edit this word", edit_word_path(@word) %> |
-  <%= link_to "Back to words", words_path %>
+  <%= link_to "Back to words", words_path %> |
+  <%= link_to "Add new word", new_word_path %>
 
   <%= button_to "Destroy this word", @word, method: :delete %>
 </div>
