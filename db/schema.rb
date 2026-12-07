@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_075311) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_071338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,6 +90,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_075311) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "word_family_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "word_family_id", null: false
+    t.bigint "word_id", null: false
+    t.index ["word_family_id"], name: "index_word_family_memberships_on_word_family_id"
+    t.index ["word_id", "word_family_id"], name: "index_word_family_memberships_on_word_id_and_word_family_id", unique: true
+    t.index ["word_id"], name: "index_word_family_memberships_on_word_id"
+  end
+
   create_table "words", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
@@ -100,4 +110,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_075311) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "comments", "homeworks"
   add_foreign_key "homeworks", "lessons"
+  add_foreign_key "word_family_memberships", "word_families", on_delete: :cascade
+  add_foreign_key "word_family_memberships", "words", on_delete: :cascade
 end
